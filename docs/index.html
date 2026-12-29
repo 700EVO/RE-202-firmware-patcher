@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- The browser itself blocks every outgoing connection from this page, so the chosen file cannot be sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Boss RE-202 Space Echo firmware patcher</title>
+<meta name="description" content="Adds MIDI clock subdivisions, USB MIDI, a tape speed effect for tap tempo and quick access to the direct signal and reverb type to your own copy of the RE-202 v1.10 update. Runs entirely in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23174434'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f3efe2' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ff4b33'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--deck:#174434;--deep:#0f3025;--cream:#f3efe2;--red:#ff4b33;--bg:#eceae4;--ink:#15211c;--soft:#4a5751;--line:#c4c5bd;--card:#fbfaf6}
+@media(prefers-color-scheme:dark){:root{--bg:#101512;--ink:#e9e7de;--soft:#a9b3ad;--line:#35413b;--card:#19211d}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(26px,3vw,36px);margin-bottom:28px}h3{font-size:20px;margin-bottom:8px}
+p{margin:0 0 12px;max-width:66ch}p:last-child{margin-bottom:0}
+a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(36px,5vw,72px) max(20px,calc((100vw - 1180px)/2))}
+.hero{background:var(--deck);color:var(--cream)}
+.hero p{color:#d5dfd3}
+.hero h1{margin-bottom:18px}.lead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 40px;margin-bottom:28px}.lead .intro{flex:1 1 420px;margin:0;max-width:76ch}
+svg{display:block;width:100%;height:auto}
+.tool{background:var(--deep);border:2px dashed #6f9482;border-radius:14px;padding:26px}
+.tool.over{border-color:var(--red);background:#0b261d}
+.tool.done{border-style:solid;border-color:var(--cream)}
+.tool h2{font-size:23px;margin:0 0 8px}
+.tool p{font-size:16px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 24px;border:0;border-radius:8px;background:var(--red);color:#1b0703;font-family:inherit;font-size:17px;font-weight:700;line-height:1.2;text-decoration:none;cursor:pointer;margin:6px 0 14px}
+.btn:hover{background:#ff6a55}
+.plain{background:none;border:0;color:var(--cream);font:inherit;font-size:16px;text-decoration:underline;text-underline-offset:3px;padding:10px 0;min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:6px}main :focus-visible{outline-color:var(--ink)}.hero :focus-visible{outline-color:#fff}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+[hidden]{display:none!important}
+.note{max-width:none;border-top:1px solid #3d6a57;padding-top:14px;margin-top:14px}
+.sum{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;color:#b9c9be}
+.bad{color:#ffb3a6;font-weight:600}
+.feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,4vw,56px)}
+.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-bottom:36px;border-bottom:1px solid var(--line)}
+.how{color:var(--soft);font-size:16px}
+.steps{background:var(--card);border-block:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+ol{margin:0;padding-left:1.4em}ol li{padding-left:.4em;margin-bottom:14px}ol li::marker{font-weight:700}
+.warn{background:var(--red);color:#1b0703;border-radius:12px;padding:20px 22px;margin-bottom:28px}
+footer{background:var(--deep);color:#c9d6cb;font-size:15px}
+.kofi{gap:10px;padding:10px 20px;background:#2f6b54;color:#fff;margin:0}.kofi:hover{background:#397e63}.kofi{white-space:nowrap}.kofi svg{width:24px;height:24px;flex:none;margin:0}
+@media(max-width:820px){.cols,.wide,.feats{grid-template-columns:minmax(0,1fr)}#dial{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div>
+    <h1>Boss <span style="white-space:nowrap">RE-202</span> Space Echo firmware patcher</h1>
+    <div class="lead">
+      <p class="intro">Use this web builder to generate a modified, unofficial version of the RE-202's v1.10 firmware. This modification adds the following new features: subdivisions on external MIDI clock, tape speed effect for tap tempo, USB MIDI &amp; hands-on access to direct signal on/off and reverb types.</p>
+      <a class="btn kofi" href="https://ko-fi.com/700evo" target="_blank" rel="noopener"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h14v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#fff"/><path d="M17 8h1.5a3 3 0 0 1 0 6H17" fill="none" stroke="#fff" stroke-width="2"/><path d="M10 15.5 6.9 12.3a2 2 0 0 1 3.1-2.5 2 2 0 0 1 3.1 2.5z" fill="#ff4b33"/></svg>Support me on Ko-fi</a>
+    </div>
+    <section class="tool" id="tool" aria-label="Patcher">
+      <div id="ask">
+        <h2>Drop the official update here</h2>
+        <p>Use <b>re202_sys_v110.zip</b> as you downloaded it, or the <b>RE-202.BIN</b> inside it. <a href="https://www.boss.info/au/support/by_product/re-202/updates_drivers/b462da5b-e96d-4019-9131-bc4bdca55b68/" target="_blank" rel="noopener">Get it from BOSS</a></p>
+        <button class="btn" id="pick" type="button">Choose file</button>
+        <p>Your file stays on your computer. Nothing is uploaded.</p>
+      </div>
+      <div id="ok" hidden>
+        <h2 id="okh" tabindex="-1">Your patched update is ready</h2>
+        <p>Your file is the official v1.10, and all changes were applied correctly.</p>
+        <a class="btn" id="save">Download patched update</a>
+        <p>Then follow <a href="#install">the install steps</a>.</p>
+        <p class="sum">RE-202.BIN SHA-256<br><span id="sum"></span></p>
+        <button class="plain" id="again" type="button">Patch another file</button>
+      </div>
+      <p class="note">Experimental: all features work on a real pedal, but it has not yet been tested in long sessions. Install at your own risk. The pedal's original firmware update mode is untouched so you can easily and safely revert to stock firmware.</p>
+      <p id="msg" role="status" aria-live="polite"></p>
+      <input type="file" id="file" accept=".zip,.bin,.BIN" tabindex="-1" aria-hidden="true">
+      <noscript><p class="bad">This page needs JavaScript to patch the file.</p></noscript>
+    </section>
+  </div>
+</header>
+<main>
+<section class="band">
+  <h2>What it adds</h2>
+  <div class="feats">
+    <div class="wide">
+      <svg id="dial" viewBox="0 0 300 290" role="img" aria-label="REPEAT RATE knob with thirteen note values, from 1/64 fully left to a whole note fully right"></svg>
+      <div>
+        <h3>Subdivisions on external MIDI clock</h3>
+        <p>While the pedal is synced to external MIDI clock, you can now set a specific subdivision using the REPEAT RATE knob - from 1/64 fully left to a whole note fully right, each with a dotted version in between. In stock firmware, the tap tempo was fixed at 1/4 notes of the incoming tempo, always overriding changes to the REPEAT RATE knob on the next beat (rendering it practically useless).</p>
+        <p><b>Switch on clock sync first</b>, because it is off by default: hold the ON/OFF footswitch while connecting power, turn MODE SELECTOR to 12, press the MEMORY button until light 1 is on, then press ON/OFF.</p>
+        <p class="how">As with tap tempo, the note value sets playback head 1. The other heads play at 2, 3 and 4 times that, and your TAP SETTING still applies. Times that don't fit the pedal's range (50 ms to 1 s, or 2 s in LONG time mode) are halved or doubled until they do. About 3 seconds after the clock stops, the knob works as usual again.</p>
+      </div>
+    </div>
+    <div>
+      <h3>Tape speed effect for tap tempo</h3>
+      <p>New option to have the typical tape speed-up and slow-down effect when using tap tempo, and when changing the subdivision while synced to external MIDI clock. Stock firmware fades out the ongoing delays and restarts at the new tempo.</p>
+      <p>Double-tap the TAPE button to switch it on or off. The TAPE LEDs blink 4 times fast for on, 2 times slow for off.</p>
+      <p class="how">A jump is still possible the first time you change the delay time after switching it on or after using TWIST. Very short times in LONG time mode always jump. Slow times sound darker, because the tape moves slower.</p>
+    </div>
+    <div>
+      <h3>Direct (dry) signal on/off</h3>
+      <p>Switch the direct signal on or off in normal operation, without going through the power-on settings.</p>
+      <p>Double-tap the INPUT button. The GUITAR and LINE LEDs blink 4 times fast for on, 2 times slow for off.</p>
+    </div>
+    <div>
+      <h3>Switch reverb types</h3>
+      <p>Change the reverb type in normal operation: double-tap the MEMORY button to cycle through all 5. The matching memory LED flashes 4 times: MANUAL is spring, 1 hall, 2 plate, 3 room, 4 ambience.</p>
+      <p class="how">This changes the type for all memories. If you set the pedal to keep a type per memory, it changes only the current one, and you need to save that memory to keep it.</p>
+    </div>
+    <div>
+      <h3>USB MIDI</h3>
+      <p>The USB port now works as a MIDI input and output whenever the pedal is on (absent in stock - the USB port is only used for firmware updates). Fully class compliant, no driver needed.</p>
+    </div>
+  </div>
+  <p class="how" style="margin-top:36px">One thing feels different: a single press of the INPUT, TAPE or MEMORY button now acts 0.25 seconds later, because the pedal waits for a possible second tap. The footswitches are not affected.</p>
+</section>
+<section class="band steps" id="install">
+  <div class="cols">
+    <div>
+      <h2>Install it</h2>
+      <ol>
+        <li>Unzip the download. You need the two files inside: RE-202.BIN and ROMINFO.TXT. Don't rename them.</li>
+        <li>With the pedal off, hold the MEMORY (REVERB) footswitch while you connect the power adapter. Keep holding until MANUAL starts to flash.</li>
+        <li>Connect the pedal to your computer with a USB data cable. A drive called RE-202 appears; on Windows it may say Removable Disk.</li>
+        <li>Copy both files onto that drive. Copy the files themselves, not the folder.</li>
+        <li>Eject the drive, then unplug the USB cable. MANUAL flashes rapidly while the pedal updates.</li>
+        <li>Wait until MANUAL stays lit. Then disconnect the power adapter and start the pedal normally.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="warn"><h3>Don't cut the power while MANUAL flashes rapidly</h3><p>If the update is interrupted, the pedal may no longer start and may need a repair.</p></div>
+      <h3>Going back to the original</h3>
+      <p>Install the official files from BOSS with the same steps. If the tape speed effect for tap tempo was turned on, stock firmware will reset its TAP SETTING option to the default (playback head 1, quarter notes).</p>
+      <h3 style="margin-top:28px">If the pedal doesn't start or acts strangely</h3>
+      <p>Disconnect the power, start again at step 2 and install the official files. My patch doesn't change the USB bootloader (the part of the firmware that handles updates). Keep the official zip at hand for this.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="band">
+  <p>For the RE-202 only: never install this on another product. This is an unofficial project, not made or supported by BOSS or Roland, and their names belong to them. The page contains none of their firmware, so you need to bring the official file yourself.</p>
+</footer>
+<script>
+"use strict";
+{
+const MOD = {"size":4194304,"stock":"3d375f0253784e72160c0d590a7edbb0139bf62144a984d958688d83d7dbc3eb","patched":"2cabec73dec2324c6d7c0e8f63e2496efbb3e078e53b468b4c5da61afafdd4f7","runs":[[1048620,"9c3631c0"],[1076674,"7200de02"],[1076698,"7200f602"],[1078212,"68000603"],[1078428,"72008602"],[1078446,"7200fa02"],[1083424,"098c"],[1083480,"44d4714b197364456983daad33976c247ed42e863a06372f23a5639a3c6b3f483ec928301a7000f0f696ecd4aead3965e084676b7826440842de6b5d390cc3a7938070af6e72503502245a387951461375f7e8027fd96e02702045e67091afdccad76e10d4b41e605eae383b"],[1083662,"098c"],[1083692,"3541"],[1083724,"3741"],[1083762,"3041"],[1083800,"3c41"],[1083840,"64d4e4db36157032743628054d2235d508d93da02146684621de11d03ac6da2ed5cb337372487636532902236c8424a209367fafe48d743565d36cce79c6dbc36f5770420d1a7b9123965bcc474005232193478d049b0220191f35ea25533e092112cb93e4a220381b15634b38a0279020ee6b3f6f086fd5291d3f1465d5589c39bf14465b916e9632186d0b58d46f5c715fa563629a8c06086a10bd502b734a2b21f2154830631d156f279a988e3b13cb9d1460"],[1094988,"239bac09"],[1107638,"dd09227b4999c81940fbf860dbf46d55dcf6"],[1108050,"3f43"],[1108096,"7d0056a6"],[1108162,"2c8a"],[1108232,"7cee03267b3f7382276e5888b4766baf2d9424995e731b06319fe16ac2f57a7f56a406405e5e161d989b50687fc03bde493d508779907d4c5464306278b121782ad56ca3438c311ce16e9f123d986c4a2418c4dd535f38fc58343f8688dc7c1821614660b99e80cd146cd9b430ea4eebed917a6a"],[1108428,"04004f04f29820510a5f"],[1108450,"5899976d363a483d6422300d909d4902b08f8462164d98e82bfb6c0009d238df7cdb61b6690e955466d380700c4144fe14ba31f761a60d1b828c6b30fd77a05f785e6a9b0d1bf28e5088176e092912de0d03590580a113514ea266057828407908d498bc00fb7f29bb4f3bdc262c2af69bc7b2bde8d34b000e5148b8f0d5a6dc0300490202ec62e71850be09bc4d3015194544b2928f14d4d40c635c2bbf779dabc1014c243a68d3dc11e5312ad2a069fff7c78c63d4da864c2374c7f9ef689964d45d707d686b22736850304060be3e815b1d683f48"],[1126528,"a6071401"],[1127010,"a6077407"],[1131680,"fa42720a"],[1156050,"b7077802"],[1156094,"b4077405"],[1156232,"b407cc06"],[1156448,"4e00a2"],[1156982,"4e00a2"],[1157238,"4d00c006"],[1157500,"b4073e"],[1159590,"b407b503"],[1159832,"b207e207"],[1161482,"3c9807b9"],[1161590,"b107b607"],[1161644,"b1074404"],[1162658,"1500be"],[1162694,"0202f0d69c55b517"],[1162769,"02f0d611bbd817"],[1162810,"0102e3b10cbbf317"],[1163108,"744184d900000000000021de1c51"],[1163228,"d44651dd00000000000021de1c51"],[1163274,"10002307"],[1163612,"0200cf06"],[1164644,"cdb17893"],[1460348,"0e"],[1474624,"414635e008b544f63543c6f2010398472846214600f0fdfc044608bd706844f63801c6f206018e4208bf0520a0427047b0fa80f1490981f0010449f26003c6f20603187830b101385a78b0fbf2f000f001010c46704749f26003c6f206031a780ab1013a1a7043f65103c6f200031847f0b581b02ded048b4af2a462c6f21d02136804461b68984249f20000c6f2060006d052681268944265d100f1280501e000f11005023100ee101a9fedb61ab8eec00a80ee018a002295ed029ae97885ed028aea702a71006800284cd06878002849d0002952d0a069b0ee000ab7ee001a0028c8bfb0ee401a85ed031a9feda60a95ed031a28ee000a80ee010ab8ee001a9feda22a30ee010a82ee000a9feda01ab4ee410af1ee10fa6cdb9fed9e1ab4ee410af1ee10fa65d801204af67956af78a87020462946c6f2010600f02ff92046294600f061f920462946b0ee480a00f097f9a6f59e6120468847012f61d0204600210022b0474bf28121c6f201012046bdec048b01b0bde8f0400847287850b9e069b7ee001a0028b0ee000ac8bfb0ee401a85ed031aa878012846d19fed7a0a95ed031a28ee000a80ee010ab8ee001a9fed762a30ee010a82ee000a9fed741ab4ee410af1ee10fa4ddb9fed721ab4ee410af1ee10fa46d82046294600f0def820462946b0ee480abdec048b01b0bde8f04045e12046294600f0dcf94bf28121c6f2010120468847a878022809d04af67953c6f2010320460021012298470220a870bdec048b01b0f0bd28784bf28126c6f2010648b1687938b9a06ae16a884203d169797f2826d129b32046b04720462946b0ee480af0ee490abdec048b01b0bde8f0401ee24bf28121c6f20101204688474af67953c6f201032046002101229847022220462946aa70bdec048b01b0bde8f0408ee19fed3c0a95ed031a28ee000a80ee010ab8ee001a9fed382a30ee010a82ee000a9fed361ab4ee410af1ee10fac2db9fed331ab4ee410af1ee10fabbd846f25b30c6f2010080476a692169801a21f00203012b01d101220ee08a1e042a07d8d2b21d2323fa02f2d20701d0022203e000220629c8bf03220a294ff00001c8bf0121090141ea82014ff6b012c6f20302114491ed000a9fed1b1ab8eec00a80ee010a29ee000abdeec00a10ee101a323188427ff780af0120a8702046294600f06bf94df27c0145f23f07c6f20301c6f20107204603220023b8474af67953c6f2010320460021002298472046b0472de700004042000010430060ea46cdcc4c3e3d0ab74000401c460a7802b1704770b52ded048b9fed158a4cf6443504460120c6f2030544f635460870c6f20106b0ee480a20462946b0479fed0d9a05f11001b0ee490a2046b04705f12001b0ee480a2046b04705f13001b0ee490a20463246bdec048bbde87040104700bf0000f83710fe7f3f2de9f04381b02ded028b804600690d464ff6b0110a284ff00000c6f203014cf6f4269fed148a44f635494ff00007c8bf012001eb0014c6f20306c6f2010900bf04eb870095ed030a90ed001a4046b8eec11a20ee010a20ee080a3146c8470137042f06f11006ebd1bdec028b01b0bde8f08300bf00008038f0b581b09fed471a91ed032a20ee010a80ee020ab8ee001a9fed432a4ff6d0160c4607464ff080420023c6f20306002030ee010a82ee000ab0ee001a81ed040a91ed040a82ee000a9fed382a30ee010a80ee020ab6ee001a30ee010abdeec00a10ee101a56f823506d1a48bf6d4295423cbf18462a460133802bf3d1a179ba6afb6a9a4203d163797f2a16d1abb1a071607908b101b0f0bd4df2b01145f23f0cb7ee000ac6f20301c6f2010c38460322002301b0bde8f0406047411a033911f1060f0ad84af27533fd69a071c6f20103384601219847fd61dae74cf684369fed140ac6f2030644f63542c6f201023846314690473846214600f058f845f23f0506f59f61c6f20105384603220023a84794ed040a06f5c261384603220023a847b6e700bf000010430060ea4600004042000000000a78a2b370b52ded048b9fed198a4cf6443504460020c6f2030544f635460870c6f20106b0ee480a20462946b0479fed119a05f11001b0ee490a2046b04705f12001b0ee480a2046b04705f13001b0ee490a2046b047a26a4af27533c6f2010320460121bdec048bbde87040184770473092f1371dfe7f3f8a78012a21d188799fed181a00ee100ab8ee400a9fed162a20ee010a80ee020a91ed042a9fed131ab4ee412ab7ee002af1ee10fa30ee020a58bf704791ed042a82ee011a20ee010a704790ed0a0a9fed071ab8eec00a9fed062a20ee010a80ee020ab7ee001a30ee010a70479a9919bf0000fe425eba913fb0b52ded048b0c460978b0ee408a054699b39fed442a38ee600ab0eec01a9fed3f3a28ee022a94ed030ab4ee421af1ee10fa28ee039a24d589ee000ab8ee001a9fed372a30ee010a82ee000a9fed361ab4ee410af1ee10fa13db9fed341ab4ee410af1ee10fa0cd828462146b0ee480abdec048bbde8b040b0e69fed280a28ee009a28462146fff743ffe869b7ee001a0028b0ee000ac8bfb0ee401a84ed031a94ed030ab8ee001a89ee000a9fed1c2a30ee010a82ee000a9fed1b1ab4ee410af1ee10fa1ddb9fed191ab4ee410af1ee10fa16d828462146fff70efe28462146b0ee480afff77afe46f25b30c6f2010080476061607938b1606941f2707108446061bdec048bb0bd4af68901c6f201012846bdec048bbde8b0400847000010430060ea468fc2f53ccdcc4c3e3d0ab74070b54af2a461c6f21d010b6805461b68984249f20000c6f206000cd0496809688d420bd04af67953c6f2010328460021bde87040184700f1100401e000f1280402b3012261786270026812b1e27802b170bd006878b3a07801282cd10029f7d1e869b7ee001a002828462146b0ee000ac8bfb0ee401a84ed031afff7a5fd0120207170bd00206070207120784af67956c6f2010648b128462146fff7a1fee07818b1a6f59e6128468847284600210022b047012008e04af67953c6f2010328460021012298470220a07070bd2de9f04146f6b920c6f20000804749f214064af2a4674af23d744ff000080125c6f20606c6f21d07c6f20104002000bf00eb400116f831203ab106ebc10181f8008057f820000068a047e9074ff000054ff0010008bfbde8f081e9e72de9f04117464af2a462c6f21d021368884619680446884249f20000c6f2060007d05168002509688c4208bf00f1280501e000f11005052f4ff000013e46c4bf0121063e016015dca5b1287890b1a87801280bd14af2f150c6f2010000f5f16320460021012298470220a87020462946fff722fe606ab0421dd1062f25db25b3687810b3287800bbe878f0b9a878022818bfbde8f08195ed020ab5ee400af1ee10fa12dd95ed020adfed090a20462946bde8f04178e64af2f153c6f20103204641463246bde8f0411847bde8f08100bf000000004af2a463c6f21d031a688c461168884249f21001c6f2060104d05a681268904209d118310a7832b10269b2f1ff3f02ddc0f81cc000e54af60d32c6f20102614610474af2a463c6f21d031a681268904249f21002c6f2060204d05b681b6898420fd1183213784bb1816ac06a814203d150797f2904d118b17f2102e0917100e0917908467047f0b581b015464af2a462c6f21d020e4611680746086849f210011c468742c6f2060104d05068006887420dd11831087850b1b86afa6a904206d14a797f2800d112b93846fff7c7fd45f23f0cc6f2010c384631462a46234601b0bde8f040604710b54af2a46ec6f21d0edef8004049f2100c2468c6f2060ca04206d0def804402468a0421ed10cf1180c9cf80040a4b1d0f828e0c46aa64505d19cf80540bef17f0f0dd164b19ced041ab4ee410af1ee10fa48bf9ced040a04e08ced040a01e09ced040a45f23f0cc6f2010cbde8104060472de9f0412ded028b0e464af2a461c6f21d0115460a680746106849f210049846b0ee408a8742c6f2060404d048680068874225d11834b7ee000ab4ee408a0020f1ee10fa18bf0120607146f25b30c6f20100804741f2707108446061207878b1b86a7f280cd1f86a7f2809d14af27533fc69c6f20103384601217f229847fc6145f23f0cc6f2010cb0ee480a384631462a464346bdec028bbde8f041604700bf70b52ded048b04464af2a460c6f21d00026849f210051268c6f20605944244f63542c6f2010206d040680068844201d0204624e01835204616469047287818b39fed138a4cf64435c6f20305b0ee480a20462946b0479fed0f9a05f11001b0ee490a2046b04705f12001b0ee480a2046b04705f13001b0ee490a20463246bdec048bbde870401047bdec048b70bd00bf0000f83710fe7f3f80b54af2b462c6f21d02126849f2130e02f0010242ea4202c6f2060e012341f25d2cc6f2010c0ef83230bde880406047012807d070b948f68113c6f200030220202105e048f68113c6f200030020002101221847f0b587b048f24346c6f2010603ad06f128072846022100220024b84702aa28462821b047284601210022b84701aa28461f21b0474cf2b945c6f20105a8474bf2ec46c6f21e063768dde9011205f5a6739142b8bf4c1c214600229847376007b0f0bd012805d0c8bb48f61900c6f20000004770b596b048f23766c6f2010602ac06f152032046022100220225984701aa20463421b04701986ff005010628b8bf06210a1806f12803204634210192984706f19601204688470198062849f26000c6f20600b8bf06254570019905294ff01e01c8bf1221017016b070bd48f61900c6f2000000f5d2700047b0b548f24343c6f2010314460d469847342d18bfb0bd216849f2040206294ff00601c6f20602b8bf0021116021680629a4bf06392160b0bd342905d149f20403c6f206031b681a4448f25f63c6f201031847"]]};
+const $ = id => document.getElementById(id);
+
+/* ---------- checksums, written out so the page also works from disk or plain http ---------- */
+const CT = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n; });
+const crc32 = b => { let c = ~0; for (let i = 0; i < b.length; i++) c = CT[(c ^ b[i]) & 255] ^ c >>> 8; return ~c >>> 0; };
+const SK = [], SH = [];
+for (let n = 2; SK.length < 64; n++) {
+  let prime = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) prime = false;
+  if (!prime) continue;
+  const frac = x => (x - Math.floor(x)) * 4294967296 >>> 0;
+  if (SH.length < 8) SH.push(frac(Math.sqrt(n)));
+  SK.push(frac(Math.cbrt(n)));
+}
+function sha256(data) {
+  const n = data.length, pad = new Uint8Array((n + 72 >> 6) << 6), v = new DataView(pad.buffer), w = new Int32Array(64), h = Int32Array.from(SH, x => x | 0);
+  pad.set(data); pad[n] = 128; v.setUint32(pad.length - 8, n / 536870912); v.setUint32(pad.length - 4, n << 3);
+  for (let p = 0; p < pad.length; p += 64) {
+    for (let i = 0; i < 16; i++) w[i] = v.getInt32(p + 4 * i);
+    for (let i = 16; i < 64; i++) {
+      const a = w[i - 15], b = w[i - 2];
+      w[i] = w[i - 16] + w[i - 7] + ((a >>> 7 | a << 25) ^ (a >>> 18 | a << 14) ^ a >>> 3) + ((b >>> 17 | b << 15) ^ (b >>> 19 | b << 13) ^ b >>> 10);
+    }
+    let [a, b, c, d, e, f, g, k] = h;
+    for (let i = 0; i < 64; i++) {
+      const t = k + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + (e & f ^ ~e & g) + SK[i] + w[i] | 0;
+      const u = ((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + (a & b ^ a & c ^ b & c) | 0;
+      k = g; g = f; f = e; e = d + t | 0; d = c; c = b; b = a; a = t + u | 0;
+    }
+    [a, b, c, d, e, f, g, k].forEach((x, i) => h[i] += x);
+  }
+  return Array.from(h, x => (x >>> 0).toString(16).padStart(8, "0")).join("");
+}
+
+/* ---------- zip in, zip out ---------- */
+class Problem extends Error {}
+const base = name => name.split(/[\\/]/).pop();
+async function binFromZip(zip) {
+  const v = new DataView(zip.buffer, zip.byteOffset, zip.length), damaged = () => new Problem("This zip file is damaged or incomplete. Download it again from BOSS.");
+  let e = zip.length - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw damaged();
+  try {
+    let p = v.getUint32(e + 16, true);
+    for (let left = v.getUint16(e + 10, true); left--;) {
+      if (v.getUint32(p, true) !== 0x02014b50) throw damaged();
+      const method = v.getUint16(p + 10, true), packed = v.getUint32(p + 20, true), size = v.getUint32(p + 24, true), nl = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(zip.subarray(p + 46, p + 46 + nl));
+      p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+      if (base(name).toUpperCase() !== "RE-202.BIN") continue;
+      if (size !== MOD.size) throw new Problem("The RE-202.BIN in this zip is not the official v1.10 update.");
+      const start = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), body = zip.subarray(start, start + packed);
+      if (body.length !== packed) throw damaged();
+      if (method === 0) return body;
+      let stream;
+      try { stream = new DecompressionStream("deflate-raw"); }
+      catch { throw new Problem("This browser can't open zip files. Unzip it first, then choose RE-202.BIN."); }
+      return new Uint8Array(await new Response(new Blob([body]).stream().pipeThrough(stream)).arrayBuffer());
+    }
+  } catch (err) { throw err instanceof Problem ? err : damaged(); }
+  throw new Problem("There is no RE-202.BIN in this zip. Use re202_sys_v110.zip from BOSS.");
+}
+function makeZip(files) {
+  const now = new Date(), time = now.getHours() << 11 | now.getMinutes() << 5 | now.getSeconds() >> 1, day = now.getFullYear() - 1980 << 9 | now.getMonth() + 1 << 5 | now.getDate();
+  const parts = [], dir = []; let at = 0, dirSize = 0;
+  for (const [name, data] of files) {
+    const nm = new TextEncoder().encode(name), crc = crc32(data);
+    const head = (central) => {
+      const b = new Uint8Array((central ? 46 : 30) + nm.length), v = new DataView(b.buffer), o = central ? 6 : 4;
+      v.setUint32(0, central ? 0x02014b50 : 0x04034b50, true); if (central) v.setUint16(4, 20, true);
+      v.setUint16(o, 20, true); v.setUint16(o + 6, time, true); v.setUint16(o + 8, day, true); v.setUint32(o + 10, crc, true);
+      v.setUint32(o + 14, data.length, true); v.setUint32(o + 18, data.length, true); v.setUint16(o + 22, nm.length, true);
+      if (central) v.setUint32(42, at, true);
+      b.set(nm, central ? 46 : 30); return b;
+    };
+    const c = head(true), l = head(false);
+    parts.push(l, data); dir.push(c); dirSize += c.length; at += l.length + data.length;
+  }
+  const end = new Uint8Array(22), v = new DataView(end.buffer);
+  v.setUint32(0, 0x06054b50, true); v.setUint16(8, files.length, true); v.setUint16(10, files.length, true); v.setUint32(12, dirSize, true); v.setUint32(16, at, true);
+  return new Blob([...parts, ...dir, end], { type: "application/zip" });
+}
+
+/* ---------- the patch itself: official file XOR difference ---------- */
+function patch(stock) {
+  const out = stock.slice();
+  for (const [at, hex] of MOD.runs) for (let i = 0; i < hex.length; i += 2) out[at + i / 2] ^= parseInt(hex.substr(i, 2), 16);
+  return out;
+}
+async function convert(file) {
+  if (/^rominfo\.txt$/i.test(file.name)) throw new Problem("That is the small text file. Choose RE-202.BIN or the whole zip.");
+  if (file.size > 64 << 20) throw new Problem("That file is too large to be the RE-202 update.");
+  let data = new Uint8Array(await file.arrayBuffer());
+  if (data[0] === 0x50 && data[1] === 0x4b) data = await binFromZip(data);
+  if (data.length !== MOD.size) throw new Problem("This is not the RE-202 update. Use re202_sys_v110.zip from BOSS, or the RE-202.BIN inside it.");
+  const sum = sha256(data);
+  if (sum === MOD.patched) throw new Problem("This file already has these changes. You can install it as it is.");
+  if (sum !== MOD.stock) throw new Problem("This RE-202.BIN is not the official v1.10 file. It may be another version, already modified or damaged. Download it again from BOSS.");
+  const out = patch(data), got = sha256(out);
+  if (got !== MOD.patched) throw new Problem("The result did not match the expected file, so there is no download. Reload the page and try again.");
+  return { sum: got, zip: makeZip([["RE-202.BIN", out], ["ROMINFO.TXT", new TextEncoder().encode("0256,0511,4096")]]) };
+}
+
+/* ---------- page ---------- */
+let busy = false, url = "";
+const say = (text, bad) => { $("msg").textContent = text; $("msg").className = bad ? "bad" : ""; };
+const show = done => { $("ask").hidden = done; $("ok").hidden = !done; $("tool").classList.toggle("done", done); };
+async function take(file) {
+  if (busy || !file) return;
+  busy = true; show(false); say("Checking and patching…");
+  if (url) { URL.revokeObjectURL(url); url = ""; $("save").removeAttribute("href"); }
+  await new Promise(r => setTimeout(r, 30));
+  try {
+    const r = await convert(file);
+    url = URL.createObjectURL(r.zip);
+    $("save").href = url; $("save").download = "re202_v110_patched.zip"; $("sum").textContent = r.sum;
+    say(""); show(true); $("okh").focus();
+  } catch (err) {
+    say(err instanceof Problem ? err.message : "This file could not be read. Try choosing it again.", true);
+    if (!(err instanceof Problem)) console.error(err);
+  }
+  busy = false;
+}
+const best = list => list.find(f => /^re-202\.bin$/i.test(f.name)) || list.find(f => /\.zip$/i.test(f.name));
+async function dropped(dt) {
+  const files = [...dt.files], entry = dt.items[0]?.webkitGetAsEntry?.();
+  if (files.length > 1 || !entry?.isDirectory) return best(files) || files[0];
+  const reader = entry.createReader(), all = [];
+  try {
+    for (let part; (part = await new Promise((ok, no) => reader.readEntries(ok, no))).length;) all.push(...part);
+    const hit = best(all.filter(e => e.isFile));
+    return hit && await new Promise((ok, no) => hit.file(ok, no));
+  } catch { throw new Problem("This browser can't open that folder. Drop RE-202.BIN itself, or use the button."); }
+}
+$("pick").onclick = () => $("file").click();
+$("file").onchange = e => { const f = e.target.files[0]; take(f); e.target.value = ""; };
+$("again").onclick = () => { show(false); say(""); $("pick").focus(); };
+let depth = 0;
+addEventListener("dragenter", e => { e.preventDefault(); depth++; $("tool").classList.add("over"); });
+addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; $("tool").classList.remove("over"); } });
+addEventListener("dragover", e => e.preventDefault());
+addEventListener("drop", async e => {
+  e.preventDefault(); depth = 0; $("tool").classList.remove("over");
+  if (busy || !e.dataTransfer.items.length) return;
+  try {
+    const f = await dropped(e.dataTransfer);
+    if (!f) throw new Problem("There is no RE-202.BIN there. Drop the zip from BOSS, or RE-202.BIN itself.");
+    take(f);
+  } catch (err) { show(false); say(err instanceof Problem ? err.message : "That could not be read. Try the button instead.", true); }
+});
+
+/* ---------- the REPEAT RATE knob, drawn after the picture in the pedal's manual, with our note values around it ---------- */
+const at = (r, deg) => [150 + r * Math.sin(deg * Math.PI / 180), 180 - r * Math.cos(deg * Math.PI / 180)].map(n => n.toFixed(1)).join(" ");
+const metal = (r, light) => Array.from({ length: 90 }, (_, i) => {             // brushed metal: thin wedges, each with its own brightness
+  const a = i * 4, v = Math.round(light(a));
+  return `<path d="M150 180L${at(r, a)}A${r} ${r} 0 0 1 ${at(r, a + 5)}Z" fill="rgb(${v},${v + 1},${v})"/>`;
+}).join("");
+const wave = (a, peak, width) => Math.exp(-((((a - peak + 540) % 360 - 180) / width) ** 2));
+const ring = a => 142 + 105 * wave(a, -18, 34) + 80 * wave(a, 180, 62);
+const cap = a => 186 + 34 * wave(a, 40, 24) + 34 * wave(a, 215, 26) + 22 * wave(a, 300, 26) - 22 * wave(a, 90, 22) - 24 * wave(a, 262, 18);
+const notes = ["1/64", "", "1/32", "", "1/16", "", "1/8", "", "1/4", "", "1/2", "", "1/1"];
+$("dial").innerHTML = `<rect width="300" height="290" rx="12" fill="#1b573e"/>
+  <text x="150" y="42" textLength="142" lengthAdjust="spacingAndGlyphs" fill="#fff" text-anchor="middle" font-family="HelveticaNeue-CondensedBold,'Roboto Condensed','Arial Narrow',Arial,sans-serif" font-weight="700" font-size="25">REPEAT RATE</text>
+  ${metal(70, ring)}<circle cx="150" cy="180" r="70" fill="none" stroke="#3a3d3b"/>
+  <circle cx="150" cy="180" r="57.5" fill="#191b1a"/><circle cx="150" cy="180" r="51" fill="none" stroke="#4a4d4b" stroke-width="4" stroke-dasharray="1.5 2.1"/>
+  ${metal(48.5, cap)}<circle cx="150" cy="180" r="48.5" fill="none" stroke="#6f7270"/>
+  <path d="M150 134V155" stroke="#191b1a" stroke-width="9" stroke-linecap="round"/><path d="M145.5 131.5h9v6h-9z" fill="#191b1a"/>`
+  + notes.map((n, i) => {
+    const [x, y] = at(n ? (i % 12 ? 102 : 109) : 90, -150 + 300 * (i + .5) / 13).split(" ");
+    return n ? `<text x="${x}" y="${+y + 6}" fill="#f3efe2" text-anchor="middle" font-family="Avenir Next,Avenir,Segoe UI,system-ui,sans-serif" font-size="17" font-weight="600">${n}</text>` : `<circle cx="${x}" cy="${y}" r="2.6" fill="#f3efe2"/>`;
+  }).join("") + [-151, 151].map(a => { const [x, y] = at(90, a).split(" "); return `<circle cx="${x}" cy="${y}" r="2.6" fill="#f3efe2"/>`; }).join("");
+}
+</script>
+</body>
+</html>

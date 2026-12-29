@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- The browser itself blocks every outgoing connection from this page, so the chosen file cannot be sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Boss RE-202 Space Echo firmware patcher</title>
+<meta name="description" content="Adds MIDI clock subdivisions, USB MIDI, a tape speed effect for tap tempo and quick access to the direct signal and reverb type to your own copy of the RE-202 v1.10 update. Runs entirely in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23174434'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f3efe2' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ff4b33'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--deck:#174434;--deep:#0f3025;--cream:#f3efe2;--red:#ff4b33;--bg:#eceae4;--ink:#15211c;--soft:#4a5751;--line:#c4c5bd;--card:#fbfaf6}
+@media(prefers-color-scheme:dark){:root{--bg:#101512;--ink:#e9e7de;--soft:#a9b3ad;--line:#35413b;--card:#19211d}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(26px,3vw,36px);margin-bottom:28px}h3{font-size:20px;margin-bottom:8px}
+p{margin:0 0 12px;max-width:66ch}p:last-child{margin-bottom:0}
+a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(36px,5vw,72px) max(20px,calc((100vw - 1180px)/2))}
+.hero{background:var(--deck);color:var(--cream)}
+.hero p{color:#d5dfd3}
+.hero h1{margin-bottom:18px}.lead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 40px;margin-bottom:28px}.lead .intro{flex:1 1 420px;margin:0;max-width:76ch}
+svg{display:block;width:100%;height:auto}
+.tool{background:var(--deep);border:2px dashed #6f9482;border-radius:14px;padding:26px}
+.tool.over{border-color:var(--red);background:#0b261d}
+.tool.done{border-style:solid;border-color:var(--cream)}
+.tool h2{font-size:23px;margin:0 0 8px}
+.tool p{font-size:16px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 24px;border:0;border-radius:8px;background:var(--red);color:#1b0703;font-family:inherit;font-size:17px;font-weight:700;line-height:1.2;text-decoration:none;cursor:pointer;margin:6px 0 14px}
+.btn:hover{background:#ff6a55}
+.plain{background:none;border:0;color:var(--cream);font:inherit;font-size:16px;text-decoration:underline;text-underline-offset:3px;padding:10px 0;min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:6px}main :focus-visible{outline-color:var(--ink)}.hero :focus-visible{outline-color:#fff}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+[hidden]{display:none!important}
+.note{max-width:none;border-top:1px solid #3d6a57;padding-top:14px;margin-top:14px}
+.sum{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;color:#b9c9be}
+.bad{color:#ffb3a6;font-weight:600}
+.feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,4vw,56px)}
+.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-bottom:36px;border-bottom:1px solid var(--line)}
+.how{color:var(--soft);font-size:16px}
+.steps{background:var(--card);border-block:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+ol{margin:0;padding-left:1.4em}ol li{padding-left:.4em;margin-bottom:14px}ol li::marker{font-weight:700}
+.warn{background:var(--red);color:#1b0703;border-radius:12px;padding:20px 22px;margin-bottom:28px}
+footer{background:var(--deep);color:#c9d6cb;font-size:15px}
+.kofi{gap:10px;padding:10px 20px;background:#2f6b54;color:#fff;margin:0}.kofi:hover{background:#397e63}.kofi{white-space:nowrap}.kofi svg{width:24px;height:24px;flex:none;margin:0}
+@media(max-width:820px){.cols,.wide,.feats{grid-template-columns:minmax(0,1fr)}#dial{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div>
+    <h1>Boss <span style="white-space:nowrap">RE-202</span> Space Echo firmware patcher</h1>
+    <div class="lead">
+      <p class="intro">Use this web builder to generate a modified, unofficial version of the RE-202's v1.10 firmware. This modification adds the following new features: subdivisions on external MIDI clock, tape speed effect for tap tempo, USB MIDI &amp; hands-on access to direct signal on/off and reverb types.</p>
+      <a class="btn kofi" href="https://ko-fi.com/700evo" target="_blank" rel="noopener"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h14v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#fff"/><path d="M17 8h1.5a3 3 0 0 1 0 6H17" fill="none" stroke="#fff" stroke-width="2"/><path d="M10 15.5 6.9 12.3a2 2 0 0 1 3.1-2.5 2 2 0 0 1 3.1 2.5z" fill="#ff4b33"/></svg>Support me on Ko-fi</a>
+    </div>
+    <section class="tool" id="tool" aria-label="Patcher">
+      <div id="ask">
+        <h2>Drop the official update here</h2>
+        <p>Use <b>re202_sys_v110.zip</b> as you downloaded it, or the <b>RE-202.BIN</b> inside it. <a href="https://www.boss.info/au/support/by_product/re-202/updates_drivers/b462da5b-e96d-4019-9131-bc4bdca55b68/" target="_blank" rel="noopener">Get it from BOSS</a></p>
+        <button class="btn" id="pick" type="button">Choose file</button>
+        <p>Your file stays on your computer. Nothing is uploaded.</p>
+      </div>
+      <div id="ok" hidden>
+        <h2 id="okh" tabindex="-1">Your patched update is ready</h2>
+        <p>Your file is the official v1.10, and all changes were applied correctly.</p>
+        <a class="btn" id="save">Download patched update</a>
+        <p>Then follow <a href="#install">the install steps</a>.</p>
+        <p class="sum">RE-202.BIN SHA-256<br><span id="sum"></span></p>
+        <button class="plain" id="again" type="button">Patch another file</button>
+      </div>
+      <p class="note">Experimental: all features work on a real pedal, but it has not yet been tested in long sessions. Install at your own risk. The pedal's original firmware update mode is untouched so you can easily and safely revert to stock firmware.</p>
+      <p id="msg" role="status" aria-live="polite"></p>
+      <input type="file" id="file" accept=".zip,.bin,.BIN" tabindex="-1" aria-hidden="true">
+      <noscript><p class="bad">This page needs JavaScript to patch the file.</p></noscript>
+    </section>
+  </div>
+</header>
+<main>
+<section class="band">
+  <h2>What it adds</h2>
+  <div class="feats">
+    <div class="wide">
+      <svg id="dial" viewBox="0 0 300 290" role="img" aria-label="REPEAT RATE knob with thirteen note values, from 1/64 fully left to a whole note fully right"></svg>
+      <div>
+        <h3>Subdivisions on external MIDI clock</h3>
+        <p>While the pedal is synced to external MIDI clock, you can now set a specific subdivision using the REPEAT RATE knob - from 1/64 fully left to a whole note fully right, each with a dotted version in between. In stock firmware, the tap tempo was fixed at 1/4 notes of the incoming tempo, always overriding changes to the REPEAT RATE knob on the next beat (rendering it practically useless).</p>
+        <p><b>Switch on clock sync first</b>, because it is off by default: hold the ON/OFF footswitch while connecting power, turn MODE SELECTOR to 12, press the MEMORY button until light 1 is on, then press ON/OFF.</p>
+        <p class="how">As with tap tempo, the note value sets playback head 1. The other heads play at 2, 3 and 4 times that, and your TAP SETTING still applies. Times that don't fit the pedal's range (50 ms to 1 s, or 2 s in LONG time mode) are halved or doubled until they do. About 3 seconds after the clock stops, the knob works as usual again.</p>
+      </div>
+    </div>
+    <div>
+      <h3>Tape speed effect for tap tempo</h3>
+      <p>New option to have the typical tape speed-up and slow-down effect when using tap tempo, and when changing the subdivision while synced to external MIDI clock. Stock firmware fades out the ongoing delays and restarts at the new tempo.</p>
+      <p>Double-tap the TAPE button to switch it on or off. The TAPE LEDs blink 4 times fast for on, 2 times slow for off.</p>
+      <p class="how">A jump is still possible the first time you change the delay time after switching it on or after using TWIST. Very short times in LONG time mode always jump. Slow times sound darker, because the tape moves slower.</p>
+    </div>
+    <div>
+      <h3>Direct (dry) signal on/off</h3>
+      <p>Switch the direct signal on or off in normal operation, without going through the power-on settings.</p>
+      <p>Double-tap the INPUT button. The GUITAR and LINE LEDs blink 4 times fast for on, 2 times slow for off.</p>
+    </div>
+    <div>
+      <h3>Switch reverb types</h3>
+      <p>Change the reverb type in normal operation: double-tap the MEMORY button to cycle through all 5. The matching memory LED flashes 4 times: MANUAL is spring, 1 hall, 2 plate, 3 room, 4 ambience.</p>
+      <p class="how">This changes the type for all memories. If you set the pedal to keep a type per memory, it changes only the current one, and you need to save that memory to keep it.</p>
+    </div>
+    <div>
+      <h3>USB MIDI</h3>
+      <p>The USB port now works as a MIDI input and output whenever the pedal is on (absent in stock - the USB port is only used for firmware updates). Fully class compliant, no driver needed.</p>
+    </div>
+  </div>
+  <p class="how" style="margin-top:36px">One thing feels different: a single press of the INPUT, TAPE or MEMORY button now acts 0.25 seconds later, because the pedal waits for a possible second tap. The footswitches are not affected.</p>
+</section>
+<section class="band steps" id="install">
+  <div class="cols">
+    <div>
+      <h2>Install it</h2>
+      <ol>
+        <li>Unzip the download. You need the two files inside: RE-202.BIN and ROMINFO.TXT. Don't rename them.</li>
+        <li>With the pedal off, hold the MEMORY (REVERB) footswitch while you connect the power adapter. Keep holding until MANUAL starts to flash.</li>
+        <li>Connect the pedal to your computer with a USB data cable. A drive called RE-202 appears; on Windows it may say Removable Disk.</li>
+        <li>Copy both files onto that drive. Copy the files themselves, not the folder.</li>
+        <li>Eject the drive, then unplug the USB cable. MANUAL flashes rapidly while the pedal updates.</li>
+        <li>Wait until MANUAL stays lit. Then disconnect the power adapter and start the pedal normally.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="warn"><h3>Don't cut the power while MANUAL flashes rapidly</h3><p>If the update is interrupted, the pedal may no longer start and may need a repair.</p></div>
+      <h3>Going back to the original</h3>
+      <p>Install the official files from BOSS with the same steps. If the tape speed effect for tap tempo was turned on, stock firmware will reset its TAP SETTING option to the default (playback head 1, quarter notes).</p>
+      <h3 style="margin-top:28px">If the pedal doesn't start or acts strangely</h3>
+      <p>Disconnect the power, start again at step 2 and install the official files. My patch doesn't change the USB bootloader (the part of the firmware that handles updates). Keep the official zip at hand for this.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="band">
+  <p>For the RE-202 only: never install this on another product. This is an unofficial project, not made or supported by BOSS or Roland, and their names belong to them. The page contains none of their firmware, so you need to bring the official file yourself.</p>
+</footer>
+<script>
+"use strict";
+{
+const MOD = /*MOD*/null;
+const $ = id => document.getElementById(id);
+
+/* ---------- checksums, written out so the page also works from disk or plain http ---------- */
+const CT = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n; });
+const crc32 = b => { let c = ~0; for (let i = 0; i < b.length; i++) c = CT[(c ^ b[i]) & 255] ^ c >>> 8; return ~c >>> 0; };
+const SK = [], SH = [];
+for (let n = 2; SK.length < 64; n++) {
+  let prime = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) prime = false;
+  if (!prime) continue;
+  const frac = x => (x - Math.floor(x)) * 4294967296 >>> 0;
+  if (SH.length < 8) SH.push(frac(Math.sqrt(n)));
+  SK.push(frac(Math.cbrt(n)));
+}
+function sha256(data) {
+  const n = data.length, pad = new Uint8Array((n + 72 >> 6) << 6), v = new DataView(pad.buffer), w = new Int32Array(64), h = Int32Array.from(SH, x => x | 0);
+  pad.set(data); pad[n] = 128; v.setUint32(pad.length - 8, n / 536870912); v.setUint32(pad.length - 4, n << 3);
+  for (let p = 0; p < pad.length; p += 64) {
+    for (let i = 0; i < 16; i++) w[i] = v.getInt32(p + 4 * i);
+    for (let i = 16; i < 64; i++) {
+      const a = w[i - 15], b = w[i - 2];
+      w[i] = w[i - 16] + w[i - 7] + ((a >>> 7 | a << 25) ^ (a >>> 18 | a << 14) ^ a >>> 3) + ((b >>> 17 | b << 15) ^ (b >>> 19 | b << 13) ^ b >>> 10);
+    }
+    let [a, b, c, d, e, f, g, k] = h;
+    for (let i = 0; i < 64; i++) {
+      const t = k + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + (e & f ^ ~e & g) + SK[i] + w[i] | 0;
+      const u = ((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + (a & b ^ a & c ^ b & c) | 0;
+      k = g; g = f; f = e; e = d + t | 0; d = c; c = b; b = a; a = t + u | 0;
+    }
+    [a, b, c, d, e, f, g, k].forEach((x, i) => h[i] += x);
+  }
+  return Array.from(h, x => (x >>> 0).toString(16).padStart(8, "0")).join("");
+}
+
+/* ---------- zip in, zip out ---------- */
+class Problem extends Error {}
+const base = name => name.split(/[\\/]/).pop();
+async function binFromZip(zip) {
+  const v = new DataView(zip.buffer, zip.byteOffset, zip.length), damaged = () => new Problem("This zip file is damaged or incomplete. Download it again from BOSS.");
+  let e = zip.length - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw damaged();
+  try {
+    let p = v.getUint32(e + 16, true);
+    for (let left = v.getUint16(e + 10, true); left--;) {
+      if (v.getUint32(p, true) !== 0x02014b50) throw damaged();
+      const method = v.getUint16(p + 10, true), packed = v.getUint32(p + 20, true), size = v.getUint32(p + 24, true), nl = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(zip.subarray(p + 46, p + 46 + nl));
+      p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+      if (base(name).toUpperCase() !== "RE-202.BIN") continue;
+      if (size !== MOD.size) throw new Problem("The RE-202.BIN in this zip is not the official v1.10 update.");
+      const start = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), body = zip.subarray(start, start + packed);
+      if (body.length !== packed) throw damaged();
+      if (method === 0) return body;
+      let stream;
+      try { stream = new DecompressionStream("deflate-raw"); }
+      catch { throw new Problem("This browser can't open zip files. Unzip it first, then choose RE-202.BIN."); }
+      return new Uint8Array(await new Response(new Blob([body]).stream().pipeThrough(stream)).arrayBuffer());
+    }
+  } catch (err) { throw err instanceof Problem ? err : damaged(); }
+  throw new Problem("There is no RE-202.BIN in this zip. Use re202_sys_v110.zip from BOSS.");
+}
+function makeZip(files) {
+  const now = new Date(), time = now.getHours() << 11 | now.getMinutes() << 5 | now.getSeconds() >> 1, day = now.getFullYear() - 1980 << 9 | now.getMonth() + 1 << 5 | now.getDate();
+  const parts = [], dir = []; let at = 0, dirSize = 0;
+  for (const [name, data] of files) {
+    const nm = new TextEncoder().encode(name), crc = crc32(data);
+    const head = (central) => {
+      const b = new Uint8Array((central ? 46 : 30) + nm.length), v = new DataView(b.buffer), o = central ? 6 : 4;
+      v.setUint32(0, central ? 0x02014b50 : 0x04034b50, true); if (central) v.setUint16(4, 20, true);
+      v.setUint16(o, 20, true); v.setUint16(o + 6, time, true); v.setUint16(o + 8, day, true); v.setUint32(o + 10, crc, true);
+      v.setUint32(o + 14, data.length, true); v.setUint32(o + 18, data.length, true); v.setUint16(o + 22, nm.length, true);
+      if (central) v.setUint32(42, at, true);
+      b.set(nm, central ? 46 : 30); return b;
+    };
+    const c = head(true), l = head(false);
+    parts.push(l, data); dir.push(c); dirSize += c.length; at += l.length + data.length;
+  }
+  const end = new Uint8Array(22), v = new DataView(end.buffer);
+  v.setUint32(0, 0x06054b50, true); v.setUint16(8, files.length, true); v.setUint16(10, files.length, true); v.setUint32(12, dirSize, true); v.setUint32(16, at, true);
+  return new Blob([...parts, ...dir, end], { type: "application/zip" });
+}
+
+/* ---------- the patch itself: official file XOR difference ---------- */
+function patch(stock) {
+  const out = stock.slice();
+  for (const [at, hex] of MOD.runs) for (let i = 0; i < hex.length; i += 2) out[at + i / 2] ^= parseInt(hex.substr(i, 2), 16);
+  return out;
+}
+async function convert(file) {
+  if (/^rominfo\.txt$/i.test(file.name)) throw new Problem("That is the small text file. Choose RE-202.BIN or the whole zip.");
+  if (file.size > 64 << 20) throw new Problem("That file is too large to be the RE-202 update.");
+  let data = new Uint8Array(await file.arrayBuffer());
+  if (data[0] === 0x50 && data[1] === 0x4b) data = await binFromZip(data);
+  if (data.length !== MOD.size) throw new Problem("This is not the RE-202 update. Use re202_sys_v110.zip from BOSS, or the RE-202.BIN inside it.");
+  const sum = sha256(data);
+  if (sum === MOD.patched) throw new Problem("This file already has these changes. You can install it as it is.");
+  if (sum !== MOD.stock) throw new Problem("This RE-202.BIN is not the official v1.10 file. It may be another version, already modified or damaged. Download it again from BOSS.");
+  const out = patch(data), got = sha256(out);
+  if (got !== MOD.patched) throw new Problem("The result did not match the expected file, so there is no download. Reload the page and try again.");
+  return { sum: got, zip: makeZip([["RE-202.BIN", out], ["ROMINFO.TXT", new TextEncoder().encode("0256,0511,4096")]]) };
+}
+
+/* ---------- page ---------- */
+let busy = false, url = "";
+const say = (text, bad) => { $("msg").textContent = text; $("msg").className = bad ? "bad" : ""; };
+const show = done => { $("ask").hidden = done; $("ok").hidden = !done; $("tool").classList.toggle("done", done); };
+async function take(file) {
+  if (busy || !file) return;
+  busy = true; show(false); say("Checking and patching…");
+  if (url) { URL.revokeObjectURL(url); url = ""; $("save").removeAttribute("href"); }
+  await new Promise(r => setTimeout(r, 30));
+  try {
+    const r = await convert(file);
+    url = URL.createObjectURL(r.zip);
+    $("save").href = url; $("save").download = "re202_v110_patched.zip"; $("sum").textContent = r.sum;
+    say(""); show(true); $("okh").focus();
+  } catch (err) {
+    say(err instanceof Problem ? err.message : "This file could not be read. Try choosing it again.", true);
+    if (!(err instanceof Problem)) console.error(err);
+  }
+  busy = false;
+}
+const best = list => list.find(f => /^re-202\.bin$/i.test(f.name)) || list.find(f => /\.zip$/i.test(f.name));
+async function dropped(dt) {
+  const files = [...dt.files], entry = dt.items[0]?.webkitGetAsEntry?.();
+  if (files.length > 1 || !entry?.isDirectory) return best(files) || files[0];
+  const reader = entry.createReader(), all = [];
+  try {
+    for (let part; (part = await new Promise((ok, no) => reader.readEntries(ok, no))).length;) all.push(...part);
+    const hit = best(all.filter(e => e.isFile));
+    return hit && await new Promise((ok, no) => hit.file(ok, no));
+  } catch { throw new Problem("This browser can't open that folder. Drop RE-202.BIN itself, or use the button."); }
+}
+$("pick").onclick = () => $("file").click();
+$("file").onchange = e => { const f = e.target.files[0]; take(f); e.target.value = ""; };
+$("again").onclick = () => { show(false); say(""); $("pick").focus(); };
+let depth = 0;
+addEventListener("dragenter", e => { e.preventDefault(); depth++; $("tool").classList.add("over"); });
+addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; $("tool").classList.remove("over"); } });
+addEventListener("dragover", e => e.preventDefault());
+addEventListener("drop", async e => {
+  e.preventDefault(); depth = 0; $("tool").classList.remove("over");
+  if (busy || !e.dataTransfer.items.length) return;
+  try {
+    const f = await dropped(e.dataTransfer);
+    if (!f) throw new Problem("There is no RE-202.BIN there. Drop the zip from BOSS, or RE-202.BIN itself.");
+    take(f);
+  } catch (err) { show(false); say(err instanceof Problem ? err.message : "That could not be read. Try the button instead.", true); }
+});
+
+/* ---------- the REPEAT RATE knob, drawn after the picture in the pedal's manual, with our note values around it ---------- */
+const at = (r, deg) => [150 + r * Math.sin(deg * Math.PI / 180), 180 - r * Math.cos(deg * Math.PI / 180)].map(n => n.toFixed(1)).join(" ");
+const metal = (r, light) => Array.from({ length: 90 }, (_, i) => {             // brushed metal: thin wedges, each with its own brightness
+  const a = i * 4, v = Math.round(light(a));
+  return `<path d="M150 180L${at(r, a)}A${r} ${r} 0 0 1 ${at(r, a + 5)}Z" fill="rgb(${v},${v + 1},${v})"/>`;
+}).join("");
+const wave = (a, peak, width) => Math.exp(-((((a - peak + 540) % 360 - 180) / width) ** 2));
+const ring = a => 142 + 105 * wave(a, -18, 34) + 80 * wave(a, 180, 62);
+const cap = a => 186 + 34 * wave(a, 40, 24) + 34 * wave(a, 215, 26) + 22 * wave(a, 300, 26) - 22 * wave(a, 90, 22) - 24 * wave(a, 262, 18);
+const notes = ["1/64", "", "1/32", "", "1/16", "", "1/8", "", "1/4", "", "1/2", "", "1/1"];
+$("dial").innerHTML = `<rect width="300" height="290" rx="12" fill="#1b573e"/>
+  <text x="150" y="42" textLength="142" lengthAdjust="spacingAndGlyphs" fill="#fff" text-anchor="middle" font-family="HelveticaNeue-CondensedBold,'Roboto Condensed','Arial Narrow',Arial,sans-serif" font-weight="700" font-size="25">REPEAT RATE</text>
+  ${metal(70, ring)}<circle cx="150" cy="180" r="70" fill="none" stroke="#3a3d3b"/>
+  <circle cx="150" cy="180" r="57.5" fill="#191b1a"/><circle cx="150" cy="180" r="51" fill="none" stroke="#4a4d4b" stroke-width="4" stroke-dasharray="1.5 2.1"/>
+  ${metal(48.5, cap)}<circle cx="150" cy="180" r="48.5" fill="none" stroke="#6f7270"/>
+  <path d="M150 134V155" stroke="#191b1a" stroke-width="9" stroke-linecap="round"/><path d="M145.5 131.5h9v6h-9z" fill="#191b1a"/>`
+  + notes.map((n, i) => {
+    const [x, y] = at(n ? (i % 12 ? 102 : 109) : 90, -150 + 300 * (i + .5) / 13).split(" ");
+    return n ? `<text x="${x}" y="${+y + 6}" fill="#f3efe2" text-anchor="middle" font-family="Avenir Next,Avenir,Segoe UI,system-ui,sans-serif" font-size="17" font-weight="600">${n}</text>` : `<circle cx="${x}" cy="${y}" r="2.6" fill="#f3efe2"/>`;
+  }).join("") + [-151, 151].map(a => { const [x, y] = at(90, a).split(" "); return `<circle cx="${x}" cy="${y}" r="2.6" fill="#f3efe2"/>`; }).join("");
+}
+</script>
+</body>
+</html>

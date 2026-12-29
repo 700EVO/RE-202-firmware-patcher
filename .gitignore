@@ -1,0 +1,9 @@
+# Boss firmware and everything made from it stays out of the repository
+*.bin
+*.BIN
+*.zip
+ROMINFO.TXT
+/ghidra/
+/patches/build/
+__pycache__/
+.DS_Store
