@@ -37,6 +37,7 @@ while i < len(where):
 
 mod = {"size": len(stock), "stock": STOCK_SHA, "patched": sha(packed), "runs": runs}
 page = read(HERE, "template.html").decode()
+assert page.count("<!--PEDAL-->") == 1; page = page.replace("<!--PEDAL-->", read(HERE, "pedal.svg").decode().strip())
 assert page.count("/*MOD*/null") == 1
 DOCS = os.path.join(ROOT, "docs")                                # GitHub Pages serves this folder
 open(os.path.join(DOCS if os.path.isdir(DOCS) else HERE, "index.html"), "w").write(page.replace("/*MOD*/null", json.dumps(mod, separators=(",", ":"))))

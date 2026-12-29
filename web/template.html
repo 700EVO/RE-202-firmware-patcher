@@ -39,14 +39,24 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .bad{color:#ffb3a6;font-weight:600}
 .feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,4vw,56px)}
 .wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-bottom:36px;border-bottom:1px solid var(--line)}
+.map{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(24px,3.5vw,48px);align-items:center;margin-top:clamp(28px,4vw,44px)}
+.map ul{list-style:none;margin:0;padding:0}.map li+li{border-top:1px solid #3d6a57}
+.map li a{display:flex;align-items:center;min-height:62px;padding:8px 0;font-weight:700;font-size:18px;line-height:1.25;text-decoration:none}.map li a:hover span{text-decoration:underline}
+.map small{display:block;font-size:15px;font-weight:500;color:#b9cbbd}.map :focus-visible{outline-color:#fff}
+.no{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;margin-right:11px;border-radius:50%;background:var(--red);color:#1b0703;font-size:17px;font-weight:700;line-height:1;letter-spacing:0}
+h3[id]{display:flex;scroll-margin-top:24px}h3[id] .no{margin-top:-3px}
+.pedal .l,.pedal .t,.pedal .k,.pedal .body,.pedal .cap{fill:none;stroke:var(--cream);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}.pedal .t{stroke-width:2.4}.pedal .k{stroke-width:7}
+.pedal .body{fill:var(--deep);stroke-width:4.6}.pedal .cap{fill:var(--deep)}.pedal .seg{fill:var(--cream)}.pedal .led{fill:var(--red)}.pedal .m{fill:var(--red);stroke:var(--deep);stroke-width:5}.pedal .u{stroke:var(--deck)}
+.pedal{overflow:visible}.pedal text{font-weight:700;text-anchor:middle}.pedal .c{font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;fill:var(--cream)}.pedal .n{font-size:40px;fill:#1b0703}.pedal a:hover .m{fill:#ff6a55}
 .how{color:var(--soft);font-size:16px}
 .steps{background:var(--card);border-block:1px solid var(--line)}
 .cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
 ol{margin:0;padding-left:1.4em}ol li{padding-left:.4em;margin-bottom:14px}ol li::marker{font-weight:700}
 .warn{background:var(--red);color:#1b0703;border-radius:12px;padding:20px 22px;margin-bottom:28px}
 footer{background:var(--deep);color:#c9d6cb;font-size:15px}
-.kofi{gap:10px;padding:10px 20px;background:#2f6b54;color:#fff;margin:0}.kofi:hover{background:#397e63}.kofi{white-space:nowrap}.kofi svg{width:24px;height:24px;flex:none;margin:0}
-@media(max-width:820px){.cols,.wide,.feats{grid-template-columns:minmax(0,1fr)}#dial{display:none}}
+.kofi{gap:10px;padding:10px 20px;background:#2f6b54;color:#fff;margin:0 0 24px}.kofi:hover{background:#397e63}.kofi{white-space:nowrap}.kofi svg{width:24px;height:24px;flex:none;margin:0}
+@media(max-width:820px){.cols,.wide,.feats,.map{grid-template-columns:minmax(0,1fr)}#dial{display:none}}
+@media(max-width:560px){.pedal .m{r:37px}.pedal .n{font-size:49px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -56,66 +66,76 @@ footer{background:var(--deep);color:#c9d6cb;font-size:15px}
     <h1>Boss <span style="white-space:nowrap">RE-202</span> Space Echo firmware patcher</h1>
     <div class="lead">
       <p class="intro">Use this web builder to generate a modified, unofficial version of the RE-202's v1.10 firmware. This modification adds the following new features: subdivisions on external MIDI clock, tape speed effect for tap tempo, USB MIDI &amp; hands-on access to direct signal on/off and reverb types.</p>
-      <a class="btn kofi" href="https://ko-fi.com/700evo" target="_blank" rel="noopener"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h14v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#fff"/><path d="M17 8h1.5a3 3 0 0 1 0 6H17" fill="none" stroke="#fff" stroke-width="2"/><path d="M10 15.5 6.9 12.3a2 2 0 0 1 3.1-2.5 2 2 0 0 1 3.1 2.5z" fill="#ff4b33"/></svg>Support me on Ko-fi</a>
     </div>
-    <section class="tool" id="tool" aria-label="Patcher">
-      <div id="ask">
-        <h2>Drop the official update here</h2>
-        <p>Use <b>re202_sys_v110.zip</b> as you downloaded it, or the <b>RE-202.BIN</b> inside it. <a href="https://www.boss.info/au/support/by_product/re-202/updates_drivers/b462da5b-e96d-4019-9131-bc4bdca55b68/" target="_blank" rel="noopener">Get it from BOSS</a></p>
-        <button class="btn" id="pick" type="button">Choose file</button>
-        <p>Your file stays on your computer. Nothing is uploaded.</p>
-      </div>
-      <div id="ok" hidden>
-        <h2 id="okh" tabindex="-1">Your patched update is ready</h2>
-        <p>Your file is the official v1.10, and all changes were applied correctly.</p>
-        <a class="btn" id="save">Download patched update</a>
-        <p>Then follow <a href="#install">the install steps</a>.</p>
-        <p class="sum">RE-202.BIN SHA-256<br><span id="sum"></span></p>
-        <button class="plain" id="again" type="button">Patch another file</button>
-      </div>
-      <p class="note">Experimental: all features work on a real pedal, but it has not yet been tested in long sessions. Install at your own risk. The pedal's original firmware update mode is untouched so you can easily and safely revert to stock firmware.</p>
-      <p id="msg" role="status" aria-live="polite"></p>
-      <input type="file" id="file" accept=".zip,.bin,.BIN" tabindex="-1" aria-hidden="true">
-      <noscript><p class="bad">This page needs JavaScript to patch the file.</p></noscript>
-    </section>
+    <div class="map">
+      <!--PEDAL-->
+      <ul>
+        <li><a href="#f1"><b class="no" aria-hidden="true">1</b><span>Subdivisions on external MIDI clock</span></a></li>
+        <li><a href="#f2"><b class="no" aria-hidden="true">2</b><span>Tape speed effect for tap tempo<small>Double-tap TAPE</small></span></a></li>
+        <li><a href="#f3"><b class="no" aria-hidden="true">3</b><span>Direct (dry) signal on/off<small>Double-tap INPUT</small></span></a></li>
+        <li><a href="#f4"><b class="no" aria-hidden="true">4</b><span>Switch reverb types<small>Double-tap MEMORY</small></span></a></li>
+        <li><a href="#f5"><b class="no" aria-hidden="true">5</b><span>USB MIDI</span></a></li>
+      </ul>
+    </div>
   </div>
 </header>
 <main>
-<section class="band">
-  <h2>What it adds</h2>
+<section class="band" aria-label="The new features">
   <div class="feats">
     <div class="wide">
       <svg id="dial" viewBox="0 0 300 290" role="img" aria-label="REPEAT RATE knob with thirteen note values, from 1/64 fully left to a whole note fully right"></svg>
       <div>
-        <h3>Subdivisions on external MIDI clock</h3>
+        <h3 id="f1"><b class="no" aria-hidden="true">1</b>Subdivisions on external MIDI clock</h3>
         <p>While the pedal is synced to external MIDI clock, you can now set a specific subdivision using the REPEAT RATE knob - from 1/64 fully left to a whole note fully right, each with a dotted version in between. In stock firmware, the tap tempo was fixed at 1/4 notes of the incoming tempo, always overriding changes to the REPEAT RATE knob on the next beat (rendering it practically useless).</p>
         <p><b>Switch on clock sync first</b>, because it is off by default: hold the ON/OFF footswitch while connecting power, turn MODE SELECTOR to 12, press the MEMORY button until light 1 is on, then press ON/OFF.</p>
         <p class="how">As with tap tempo, the note value sets playback head 1. The other heads play at 2, 3 and 4 times that, and your TAP SETTING still applies. Times that don't fit the pedal's range (50 ms to 1 s, or 2 s in LONG time mode) are halved or doubled until they do. About 3 seconds after the clock stops, the knob works as usual again.</p>
       </div>
     </div>
     <div>
-      <h3>Tape speed effect for tap tempo</h3>
+      <h3 id="f2"><b class="no" aria-hidden="true">2</b>Tape speed effect for tap tempo</h3>
       <p>New option to have the typical tape speed-up and slow-down effect when using tap tempo, and when changing the subdivision while synced to external MIDI clock. Stock firmware fades out the ongoing delays and restarts at the new tempo.</p>
       <p>Double-tap the TAPE button to switch it on or off. The TAPE LEDs blink 4 times fast for on, 2 times slow for off.</p>
       <p class="how">A jump is still possible the first time you change the delay time after switching it on or after using TWIST. Very short times in LONG time mode always jump. Slow times sound darker, because the tape moves slower.</p>
     </div>
     <div>
-      <h3>Direct (dry) signal on/off</h3>
+      <h3 id="f3"><b class="no" aria-hidden="true">3</b>Direct (dry) signal on/off</h3>
       <p>Switch the direct signal on or off in normal operation, without going through the power-on settings.</p>
       <p>Double-tap the INPUT button. The GUITAR and LINE LEDs blink 4 times fast for on, 2 times slow for off.</p>
     </div>
     <div>
-      <h3>Switch reverb types</h3>
+      <h3 id="f4"><b class="no" aria-hidden="true">4</b>Switch reverb types</h3>
       <p>Change the reverb type in normal operation: double-tap the MEMORY button to cycle through all 5. The matching memory LED flashes 4 times: MANUAL is spring, 1 hall, 2 plate, 3 room, 4 ambience.</p>
       <p class="how">This changes the type for all memories. If you set the pedal to keep a type per memory, it changes only the current one, and you need to save that memory to keep it.</p>
     </div>
     <div>
-      <h3>USB MIDI</h3>
-      <p>The USB port now works as a MIDI input and output whenever the pedal is on (absent in stock - the USB port is only used for firmware updates). Fully class compliant, no driver needed.</p>
+      <h3 id="f5"><b class="no" aria-hidden="true">5</b>USB MIDI</h3>
+      <p>The USB port now works as a MIDI input and output in normal operation mode. The USB MIDI code was already present in the stock firmware, but not activated. Fully class compliant, no driver needed. USB MIDI clock gets priority over mini-TRS MIDI clock.</p>
     </div>
   </div>
   <p class="how" style="margin-top:36px">One thing feels different: a single press of the INPUT, TAPE or MEMORY button now acts 0.25 seconds later, because the pedal waits for a possible second tap. The footswitches are not affected.</p>
 </section>
+<div class="band hero">
+  <section class="tool" id="tool" aria-label="Patcher">
+    <div id="ask">
+      <h2>Drop the official update here</h2>
+      <p>Use <b>re202_sys_v110.zip</b> as you downloaded it, or the <b>RE-202.BIN</b> inside it. <a href="https://www.boss.info/au/support/by_product/re-202/updates_drivers/b462da5b-e96d-4019-9131-bc4bdca55b68/" target="_blank" rel="noopener" style="white-space:nowrap">Get it from BOSS</a></p>
+      <button class="btn" id="pick" type="button">Choose file</button>
+      <p>Your file stays on your computer. Nothing is uploaded.</p>
+    </div>
+    <div id="ok" hidden>
+      <h2 id="okh" tabindex="-1">Your patched update is ready</h2>
+      <p>Your file is the official v1.10, and all changes were applied correctly.</p>
+      <a class="btn" id="save">Download patched update</a>
+      <p>Then follow <a href="#install">the install steps</a>.</p>
+      <p class="sum">RE-202.BIN SHA-256<br><span id="sum"></span></p>
+      <button class="plain" id="again" type="button">Patch another file</button>
+    </div>
+    <p class="note">Experimental: all features work on a real pedal, but it has not yet been tested in long sessions. Install at your own risk. The pedal's original firmware update mode is untouched so you can easily and safely revert to stock firmware.</p>
+    <p id="msg" role="status" aria-live="polite"></p>
+    <input type="file" id="file" accept=".zip,.bin,.BIN" tabindex="-1" aria-hidden="true">
+    <noscript><p class="bad">This page needs JavaScript to patch the file.</p></noscript>
+  </section>
+</div>
 <section class="band steps" id="install">
   <div class="cols">
     <div>
@@ -140,7 +160,8 @@ footer{background:var(--deep);color:#c9d6cb;font-size:15px}
 </section>
 </main>
 <footer class="band">
-  <p>For the RE-202 only: never install this on another product. This is an unofficial project, not made or supported by BOSS or Roland, and their names belong to them. The page contains none of their firmware, so you need to bring the official file yourself.</p>
+  <a class="btn kofi" href="https://ko-fi.com/700evo" target="_blank" rel="noopener"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h14v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#fff"/><path d="M17 8h1.5a3 3 0 0 1 0 6H17" fill="none" stroke="#fff" stroke-width="2"/><path d="M10 15.5 6.9 12.3a2 2 0 0 1 3.1-2.5 2 2 0 0 1 3.1 2.5z" fill="#ff4b33"/></svg>Support me on Ko-fi</a>
+  <p>This is an unofficial project, not made or supported by BOSS or Roland, and their names belong to them. The page contains none of their firmware. Please do not distribute the modified firmware file (containing original Roland code), but refer to this build page instead.</p>
 </footer>
 <script>
 "use strict";

@@ -203,7 +203,7 @@ Run-time state sits in unused padding of the switch-state table (`0x601EB4D0`, 0
 `docs/index.html` is one self-contained page: a visitor picks the official `re202_sys_v110.zip` (or its `RE-202.BIN`) and gets a zip with the patched `RE-202.BIN` and `ROMINFO.TXT`. Everything happens in the browser; a content security policy blocks all connections.
 - It holds only the XOR difference between the official and the patched file (4,164 program bytes and 4 checksum bytes at `0x10002C`). No Boss firmware, no keystream.
 - It accepts only the official v1.10 file (SHA-256) and offers a download only if the result has the expected SHA-256.
-- After changing a patch: run `patches/build.py`, then `python3 web/build_page.py <official RE-202.BIN>`. Edit `web/template.html`, never `index.html`. A second argument (an already packed `RE-202.BIN`) makes it compare the result.
+- After changing a patch: run `patches/build.py`, then `python3 web/build_page.py <official RE-202.BIN>`. Edit `web/template.html`, never `index.html`. The pedal drawing is `web/pedal.svg`. A second argument (an already packed `RE-202.BIN`) makes it compare the result.
 - Checked 2026-12-29 in Chromium and WebKit: the output is identical to a file packed separately from the same edits.
 
 ## To do
